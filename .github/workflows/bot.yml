@@ -1,7 +1,5 @@
 name: Spielgeld-Bot
 on:
-  schedule:
-    - cron: "3-59/10 13-20 * * 1-5"
   workflow_dispatch:
 permissions:
   contents: write
