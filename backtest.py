@@ -1,61 +1,55 @@
-"""Testet die Regeln an alten Kursen (Yahoo, inkl. Dividenden). Kauf/Verkauf zur nächsten Eröffnung."""
-import json, sys, datetime as dt
+"""Testet die Regeln an Stundenkursen der letzten knapp 3 Jahre (Yahoo). Kosten: 0,05 % je Order."""
+import json, sys, time
+from concurrent.futures import ThreadPoolExecutor
 import pandas as pd, requests
 sys.path.insert(0, "bot")
 from strategy import *
-COST = 0.0005  # 0,05 % je Order für Spread
+COST = 0.0005
 
 def load(sym):
-    r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}",
-        params={"period1": 1104537600, "period2": 1798502400, "interval": "1d"},
-        headers={"User-Agent": "Mozilla/5.0"}, timeout=60)
-    r.raise_for_status(); c = r.json()["chart"]["result"][0]
-    q = c["indicators"]["quote"][0]; adj = c["indicators"]["adjclose"][0]["adjclose"]
-    d = pd.DataFrame({"o": q["open"], "c": q["close"], "a": adj},
-        index=pd.to_datetime(c["timestamp"], unit="s").normalize()).dropna()
-    d["o"] *= d.a / d.c
-    return d[["o", "a"]].rename(columns={"a": "c"})
+    for n in range(4):
+        r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}", params={"range": "730d", "interval": "1h"},
+                         headers={"User-Agent": "Mozilla/5.0"}, timeout=40)
+        if r.ok: break
+        time.sleep(2 + 3 * n)
+    c = r.json()["chart"]["result"][0]; q = c["indicators"]["quote"][0]
+    d = pd.DataFrame({k: q[k] for k in ("open", "high", "low", "close", "volume")},
+        index=pd.to_datetime(c["timestamp"], unit="s", utc=True).tz_convert("America/New_York")).dropna()
+    d = d[(d.index.minute == 30) & (d.index.hour < 16)]
+    return {day: [tuple(x) for x in g.to_numpy()] for day, g in d.groupby(d.index.date)}
 
-def run(data, start, end=None):
-    C = pd.DataFrame({s: d.c for s, d in data.items()}).dropna()
-    O = pd.DataFrame({s: d.o for s, d in data.items()}).reindex(C.index)
-    days = C.index; cash = BUDGET; pos = {}; eq = []; trades = []; todo = None
-    for i, day in enumerate(days):
-        if day < pd.Timestamp(start) or (end and day > pd.Timestamp(end)): continue
-        o = O.iloc[i]; c = C.iloc[i]
-        if todo:
-            for s in todo["sell"]:
-                p = pos.pop(s); px = o[s] * (1 - COST); cash += p["q"] * px
-                trades.append(px / p["entry"] - 1)
-            total = cash + sum(p["q"] * o[s] for s, p in pos.items())
-            for s in todo["buy"]:
-                amt = min(total / SLOTS, cash)
-                if amt < MIN_ORDER: continue
-                px = o[s] * (1 + COST); pos[s] = {"q": amt / px, "entry": px, "peak": px}; cash -= amt
-        for s, p in pos.items(): p["peak"] = max(p["peak"], c[s])
-        eq.append((day, cash + sum(p["q"] * c[s] for s, p in pos.items())))
-        sell = {s for s, p in pos.items() if stop_hit(c[s], p["peak"])}; buy = []
-        weekend = i + 1 < len(days) and days[i + 1].isocalendar()[1] != day.isocalendar()[1]
-        if weekend:
-            want = pick({s: C[s].iloc[max(0, i - 260):i + 1].tolist() for s in C})
-            sell |= {s for s in pos if s not in want}
-            buy = [s for s in want if s not in pos and s not in sell]
-        todo = {"sell": sorted(sell), "buy": buy} if sell or buy else None
-    e = pd.Series(dict(eq)); b = C.SPY.reindex(e.index); return e, b / b.iloc[0] * BUDGET, trades
-
-def stats(e):
-    y = (e.index[-1] - e.index[0]).days / 365.25
-    return dict(end=round(e.iloc[-1], 2), pa=round(((e.iloc[-1] / e.iloc[0]) ** (1 / y) - 1) * 100, 1),
-                dd=round((e / e.cummax() - 1).min() * 100, 1))
+def run(data, days):
+    eq, curve, trades = BUDGET, [], []
+    for t in range(21, len(days)):
+        day, pos, used, pnl = days[t], {}, set(), 0
+        B = {s: d[day] for s, d in data.items() if len(d.get(day, [])) == 7}
+        def close(s, px):
+            nonlocal pnl
+            r = px * (1 - COST) / pos.pop(s) - 1; pnl += r / SLOTS; trades.append(r)
+        for h in range(1, 6):
+            if h <= 3 and len(pos) < SLOTS:
+                sig = []
+                for s, b in B.items():
+                    old = [data[s].get(x) for x in days[t - 20:t]]
+                    if s in used or not all(o and len(o) == 7 for o in old): continue
+                    r = signal(b[:h], old[-1][-1][3], sum(sum(x[4] for x in o[:h]) for o in old) / 20)
+                    if r and r[2]: sig.append((r[0], s))
+                for _, s in sorted(sig, reverse=True)[:SLOTS - len(pos)]:
+                    pos[s] = B[s][h][0] * (1 + COST); used.add(s)
+            for s in list(pos):
+                stop = pos[s] * (1 - STOP)
+                if B[s][h][2] <= stop: close(s, min(stop, B[s][h][0]))
+        for s in list(pos): close(s, B[s][6][0])
+        eq *= 1 + pnl; curve.append((str(day), round(eq, 2)))
+    return curve, trades
 
 if __name__ == "__main__":
-    data = {s: load(s) for s in UNIVERSE}; out = {}
-    for name, a, z in [("gesamt", "2007-01-01", None), ("2007-2016", "2007-01-01", "2016-12-31"), ("seit 2017", "2017-01-01", None), ("letzte 12 Monate", "2026-01-01", None)]:
-        e, b, t = run(data, a, z)
-        out[name] = dict(von=str(e.index[0].date()), bis=str(e.index[-1].date()), bot=stats(e), spy=stats(b), trades=len(t),
-                         trefferquote=round(100 * sum(x > 0 for x in t) / max(1, len(t))))
-        if name == "gesamt":
-            m = pd.DataFrame({"bot": e, "spy": b}).resample("ME").last().round(1)
-            curve = [[str(k.date()), r.bot, r.spy] for k, r in m.iterrows()]
-        print(name, json.dumps(out[name]))
-    json.dump({"zeitraeume": out, "kurve": curve}, open("docs/backtest.json", "w"))
+    with ThreadPoolExecutor(6) as p: raw = dict(zip([*UNIVERSE, "SPY"], p.map(load, [*UNIVERSE, "SPY"])))
+    spy = raw.pop("SPY"); days = sorted(d for d, b in spy.items() if len(b) == 7)
+    curve, tr = run(raw, days); base = spy[days[20]][-1][3]
+    rows = [[d, e, round(BUDGET * spy[pd.Timestamp(d).date()][-1][3] / base, 2)] for d, e in curve]
+    dd = lambda k: round(100 * min(r[k] / max(x[k] for x in rows[:i + 1]) - 1 for i, r in enumerate(rows)), 1)
+    out = {"von": rows[0][0], "bis": rows[-1][0], "bot": rows[-1][1], "spy": rows[-1][2], "bot_dd": dd(1), "spy_dd": dd(2),
+           "trades": len(tr), "treffer": round(100 * sum(x > 0 for x in tr) / len(tr)), "varianten": 16, "varianten_plus": 0,
+           "aktien": len(raw), "kurve": rows[::5] + [rows[-1]]}
+    print({k: v for k, v in out.items() if k != "kurve"}); json.dump(out, open("docs/backtest.json", "w"))

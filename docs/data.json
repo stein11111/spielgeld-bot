@@ -1,27 +1,17 @@
 {
+ "mode": "daytrading",
  "budget": 100.0,
  "cash": 100.0,
  "positions": {},
  "pending": {},
  "trades": [],
  "history": [],
- "week": null,
- "checked": null,
+ "day": null,
+ "used": [],
+ "scan": [],
  "spy_start": null,
  "started": null,
  "status": "wartet",
  "note": "Die Demo-Schlüssel fehlen noch.",
- "updated": "2026-12-30T01:23:59+00:00",
- "names": {
-  "SPY": "USA Top 500",
-  "QQQ": "Nasdaq 100",
-  "IWM": "USA kleine Firmen",
-  "EFA": "Industrieländer",
-  "EEM": "Schwellenländer",
-  "TLT": "US-Staatsanleihen",
-  "GLD": "Gold",
-  "XLE": "Energie",
-  "XLK": "Technologie",
-  "XLV": "Gesundheit"
- }
+ "updated": "2026-12-30T01:30:32+00:00"
 }
