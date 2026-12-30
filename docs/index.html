@@ -1,60 +1,84 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Spielgeld-Bot</title>
+<title>Geldbot</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Spielgeld"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Geldbot"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#10201c"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#10201c;--card:#182d27;--line:#2a443c;--ink:#f1f5ec;--mut:#9db3a8;--up:#8fe07a;--down:#ff9a7a;--spy:#c9b98a}
+:root{--bg:#10201c;--card:#182d27;--line:#2a443c;--ink:#f1f5ec;--mut:#9db3a8;--up:#8fe07a;--down:#ff9a7a;--alt:#c9b98a}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 32px);max-width:560px;margin:auto;font-variant-numeric:tabular-nums}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{font-size:17px;font-weight:650}h2{font-size:17px;font-weight:650;margin:30px 0 10px}
-.tag{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:4px 11px;color:var(--mut)}
-.big{font-size:58px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:26px}
-.up{color:var(--up)}.down{color:var(--down)}.mut{color:var(--mut)}
-.note{background:var(--card);border-radius:14px;padding:14px;margin-top:18px}
-.note a{color:var(--up)}
-svg{width:100%;display:block;margin-top:16px;overflow:visible}
-.key{display:flex;gap:18px;font-size:14px;color:var(--mut);margin-top:8px}.key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
-.row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}
-.row div:last-child{text-align:right;white-space:nowrap}.row small{display:block;color:var(--mut);font-size:14px}.row small.up{color:var(--up)}.row small.down{color:var(--down)}p.mut+.row{margin-top:12px}
-table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 0;text-align:right;border-top:1px solid var(--line);font-weight:400}th{color:var(--mut);border:0;font-size:14px}td:first-child,th:first-child{text-align:left}
-p+p{margin-top:10px}ul{padding-left:19px}li{margin:7px 0}
-button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;margin-top:28px;min-height:46px}
-button:focus-visible{outline:2px solid var(--up)}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 96px);max-width:560px;margin:auto;font-variant-numeric:tabular-nums}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}h2{font-size:18px;font-weight:650;margin:32px 0 10px}
+.big{font-size:54px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:22px}
+.up{color:var(--up)}.down{color:var(--down)}.mut{color:var(--mut)}p+p{margin-top:10px}a{color:var(--up)}
+.note{background:var(--card);border-radius:14px;padding:14px;margin-top:16px}
+.row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.row>div:last-child{text-align:right;white-space:nowrap}small{display:block;color:var(--mut);font-size:14px}small.up{color:var(--up)}small.down{color:var(--down)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{flex:1;max-width:140px;background:none;border:0;color:var(--mut);font:600 15px/1 inherit;font-family:inherit;padding:15px 4px;border-radius:12px}nav button[aria-current=page]{color:var(--ink);background:var(--card)}
+.seg{display:flex;gap:6px;margin:8px 0 16px}.seg button{flex:1;font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:11px;min-height:46px}.seg button[aria-pressed=true]{background:var(--up);border-color:var(--up);color:#10201c;font-weight:650}
+button:focus-visible,input:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+.act{font:inherit;font-weight:650;color:#10201c;background:var(--up);border:0;border-radius:12px;width:100%;min-height:48px;margin-top:10px}.plain{color:var(--ink);background:none;border:1px solid var(--line);font-weight:400}
+.in{display:flex;gap:8px}.in input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px;min-height:48px;color-scheme:dark}
+.step{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:flex-start}.step input{width:24px;height:24px;accent-color:var(--up);flex:none;margin-top:1px}
+.x{background:none;border:0;color:var(--mut);font:inherit;min-width:44px;min-height:44px;margin:-8px -10px -8px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 0 10px 8px;text-align:right;border-top:1px solid var(--line);font-weight:400}th{color:var(--mut);border:0;font-size:14px;vertical-align:bottom}td:first-child,th:first-child{text-align:left;padding-left:0}tr.win td{color:var(--up);font-weight:650}
+svg{width:100%;display:block;margin-top:16px;overflow:visible}section[hidden]{display:none}
 </style></head><body>
-<header><h1>Spielgeld-Bot</h1><span class="tag" id="tag">lädt</span></header>
-<main id="app"></main>
+<section id="heute"></section><section id="plan" hidden></section><section id="los" hidden></section><section id="test" hidden></section>
+<nav aria-label="Bereiche"><button data-t="heute">Heute</button><button data-t="plan">Plan</button><button data-t="los">Loslegen</button><button data-t="test">Tests</button></nav>
 <script>
-const RAW="https://raw.githubusercontent.com/stein11111/spielgeld-bot/main/docs/data.json";
-const $=n=>Number(n).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" $";
-const sg=n=>(n>0.004?"+":n<-0.004?"−":"±")+$(Math.abs(n)), pc=n=>(n>0.004?"+":n<-0.004?"−":"±")+Math.abs(n).toLocaleString("de-DE",{maximumFractionDigits:1})+" %";
-const cl=n=>n>0.004?"up":n<-0.004?"down":"mut", esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const when=t=>new Date(t).toLocaleString("de-DE",{weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
-function chart(rows,lab){
-  const W=340,H=130,all=rows.flatMap(r=>[r[1],r[2]]);let lo=Math.min(...all),hi=Math.max(...all);const pad=Math.max((hi-lo)*.1,.5);lo-=pad;hi+=pad;
-  const x=i=>rows.length<2?W/2:i/(rows.length-1)*W,y=v=>H-(v-lo)/(hi-lo)*H,path=k=>rows.map((r,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(r[k]).toFixed(1)).join("");
-  const l=rows.at(-1),d=s=>new Date(s).toLocaleDateString("de-DE",lab);
-  return `<svg viewBox="0 0 ${W} ${H+20}" role="img" aria-label="Verlauf: Bot ${$(l[1])}, S&amp;P 500 ${$(l[2])}"><path d="${path(2)}" fill="none" stroke="var(--spy)" stroke-width="1.8"/><path d="${path(1)}" fill="none" stroke="var(--up)" stroke-width="2.4" stroke-linejoin="round"/><circle cx="${x(rows.length-1)}" cy="${y(l[1])}" r="4" fill="var(--up)"/><text x="0" y="${H+17}" fill="var(--mut)" font-size="12">${d(rows[0][0])}</text><text x="${W}" y="${H+17}" fill="var(--mut)" font-size="12" text-anchor="end">${d(l[0])}</text></svg><div class="key"><span><i style="background:var(--up)"></i>Bot ${$(l[1])}</span><span><i style="background:var(--spy)"></i>S&amp;P 500 ${$(l[2])}</span></div>`}
-async function get(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw 0;return r.json()}
-async function load(){
-  let s,b;try{s=await get(RAW+"?"+Date.now()).catch(()=>get("data.json"));if(s.mode!="daytrading")s=await get("data.json");b=await get("backtest.json")}catch{document.getElementById("app").innerHTML='<div class="note">Keine Verbindung. Prüf dein Internet und tippe auf Aktualisieren.</div><button onclick="load()">Aktualisieren</button>';return}
-  const eq=s.equity??s.cash,g=eq-s.budget,P=Object.entries(s.positions),T=s.trades,N=k=>esc((s.names||{})[k]||k),de=n=>Number(n).toLocaleString("de-DE");
-  document.getElementById("tag").textContent={wartet:"Wartet auf Schlüssel",offen:"Börse offen",geschlossen:"Börse zu",fehler:"Problem"}[s.status];
-  let h=`<div class="big">${$(eq)}</div><div class="${cl(g)}">${sg(g)} (${pc(g/s.budget*100)}) seit Start</div>${s.started?`<div class="${cl(s.today||0)}">${sg(s.today||0)} heute</div>`:""}<div class="mut">Spielgeld, gestartet mit ${$(s.budget)}</div>`;
-  if(s.status=="wartet")h+=`<div class="note">Der Bot startet, sobald deine zwei Demo-Schlüssel bei GitHub eingetragen sind.</div>`;
-  else if(s.note)h+=`<div class="note">${esc(s.note)}</div>`;
-  else if(!s.started)h+=`<div class="note">Verbunden. Der Bot legt los, sobald die Börse öffnet${s.next_open?": "+when(s.next_open)+" Uhr":""}.</div>`;
-  if(s.history.length>1)h+=chart(s.history,{day:"numeric",month:"short"});
-  h+=`<h2>Das hält der Bot</h2>`+(P.map(([k,p])=>{const v=p.value??p.cost,d=v-p.cost;return`<div class="row"><div>${N(k)}<small>${k}${p.stop?`, Notbremse bei ${$(p.stop)}`:""}</small></div><div>${$(v)}<small class="${cl(d)}">${sg(d)}</small></div></div>`}).join("")||`<p class="mut">Gerade keine Aktie.</p>`)+`<div class="row"><div>Nicht angelegt</div><div>${$(s.cash)}</div></div>`;
-  h+=`<h2>Stärkste Aktien ${s.day?"am "+new Date(s.day+"T12:00").toLocaleDateString("de-DE",{day:"numeric",month:"long"}):"heute"}</h2>`+((s.scan||[]).map(x=>`<div class="row"><div>${esc(x.name)}<small>${x.sym}, ${de(x.vol)}-mal so viel Handel wie sonst</small></div><div class="${cl(x.gain)}">${pc(x.gain)}<small>${x.ok?"Kaufsignal":"kein Signal"}</small></div></div>`).join("")||`<p class="mut">Die erste Suche läuft etwa 30 Minuten nach Börsenstart.</p>`);
-  h+=`<h2>Letzte Trades</h2>`+(T.slice(0,30).map(t=>`<div class="row"><div>${t.side=="buy"?"Gekauft":"Verkauft"}: ${N(t.sym)}<small>${esc(t.why)}</small><small>${when(t.t)}</small></div><div>${$(t.amount)}${t.gain!=null?`<small class="${cl(t.gain)}">${sg(t.gain)}</small>`:""}</div></div>`).join("")||`<p class="mut">Noch keine Trades.</p>`);
-  h+=`<h2>So handelt er</h2><ul><li>Er durchsucht ${b.aktien} große US-Aktien, solange die Börse offen ist.</li><li>Gekauft wird, was seit Börsenstart mindestens 2 % im Plus ist, nah am Tageshoch steht und viel mehr gehandelt wird als sonst.</li><li>Er kauft höchstens 3 Aktien gleichzeitig, je ein Drittel des Geldes, meist zwischen 16:30 und 19:00 Uhr deutscher Zeit.</li><li>Fällt eine Aktie 2 % unter den Kaufpreis, wird sie verkauft.</li><li>Etwa 30 Minuten vor Börsenschluss verkauft er alles.</li></ul>`;
-  h+=`<h2>Test mit alten Kursen</h2><p>Mit diesen Regeln wären aus 100 $ seit März 2024 nur ${$(b.bot)} geworden. Ein einfacher S&amp;P-500-ETF hätte ${$(b.spy)} gebracht.</p><p>Getestet wurden ${b.varianten} Daytrading-Varianten. Alle haben Geld verloren. Darum läuft dieser Bot nur mit Spielgeld.</p>${chart(b.kurve,{month:"short",year:"numeric"})}
-  <p class="mut" style="margin-top:14px">${de(b.trades)} Trades, davon ${b.treffer} % mit Gewinn. Größter Einbruch: ${pc(b.bot_dd)}. Alte Kurse sagen nicht die Zukunft voraus. Keine Anlageberatung.</p>
-  <button onclick="load()">Aktualisieren</button>${s.updated?`<p class="mut" style="text-align:center;margin-top:10px;font-size:14px">Stand: ${when(s.updated)}</p>`:""}`;
-  document.getElementById("app").innerHTML=h}
-load();document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+const RAW="https://raw.githubusercontent.com/stein11111/spielgeld-bot/main/docs/data.json",E=i=>document.getElementById(i);
+const eur=(n,d=2)=>Number(n).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d})+" €",sg=n=>(n>.004?"+":n<-.004?"−":"±")+eur(Math.abs(n)),pc=n=>(n>.04?"+":n<-.04?"−":"±")+Math.abs(n).toLocaleString("de-DE",{maximumFractionDigits:1})+" %",cl=n=>n>.004?"up":n<-.004?"down":"mut";
+const day=s=>new Date(s+"T12:00").toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"}),esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mem={};const get=(k,d)=>{try{const v=localStorage.getItem("gb_"+k);return v?JSON.parse(v):mem[k]??d}catch{return mem[k]??d}},set=(k,v)=>{mem[k]=v;try{localStorage.setItem("gb_"+k,JSON.stringify(v))}catch{}};
+/* Monate bis 1.000 Euro: Mitte, schnellster, langsamster Verlauf. MSCI World seit 1972, ohne Dividenden */
+const M={100:{0:[null,205,468],25:[31,22,52],50:[17,13,28],100:[9,8,15]},200:{0:[null,136,399],25:[28,18,49],50:[15,11,26],100:[8,7,14]}};
+const dur=(m,n="")=>m<24?m+" Monate"+n:(m/12).toLocaleString("de-DE",{maximumFractionDigits:1})+" Jahre"+n;
+let D=null;
+function chart(a,b){const H=120,W=340,all=[...a,...b].map(r=>r[1]);let lo=Math.min(...all),hi=Math.max(...all),p=Math.max((hi-lo)*.1,.5);lo-=p;hi+=p;
+  const f=(r)=>r.map((x,i)=>(i?"L":"M")+(i/(r.length-1)*W).toFixed(1)+" "+(H-(x[1]-lo)/(hi-lo)*H).toFixed(1)).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf beider Bots"><path d="${f(b)}" fill="none" stroke="var(--alt)" stroke-width="2"/><path d="${f(a)}" fill="none" stroke="var(--up)" stroke-width="2.4"/></svg>`}
+function heute(){if(!D){E("heute").innerHTML='<h1>Geldbot</h1><div class="note">Keine Verbindung. Prüf dein Internet.</div><button class="act plain" onclick="load()">Nochmal laden</button>';return}
+  const c=D.calm,b=D.bold,B=D.budget,go=c.history.length>0,n=new Date(),first=n.getDate()<=3,none=!get("buys",[]).length;
+  const bot=(n,x,t)=>`<div class="row"><div>${n}<small>${t}</small></div><div>${eur(x.value)}<small class="${cl(x.value-B)}">${sg(x.value-B)}</small></div></div>`;
+  E("heute").innerHTML=`<h1>${none?"Du hast noch nicht gestartet.":first?"Heute zählt dein Sparplan.":"Heute nichts tun."}</h1><p class="mut" style="margin-top:8px">${none?"Unter „Loslegen“ steht Schritt für Schritt, was du machst. Danach trägst du deinen ersten Kauf unter „Plan“ ein.":first?"Schau kurz nach, ob dein Sparplan ausgeführt wurde. Mehr ist nicht nötig.":"Einmal kaufen, liegen lassen. Jeder extra Trade kostet dich eher Geld."}</p>
+  <h2>Die zwei Spielgeld-Bots</h2>${go?"":`<div class="note">Beide Bots starten mit je ${eur(B,0)} am ${day(D.start)} nach Börsenschluss.</div>`}
+  ${bot("Bot Ruhig",c,"kauft den Welt-ETF und hält ihn")}${bot("Bot Riskant",b,b.holds?"hält gerade einen S&amp;P 500 mit 2-fachem Hebel":go?"hält gerade nur Geld, keine Aktien":"wechselt zwischen 2-fach-Hebel und Geld")}
+  ${c.history.length>1?chart(c.history,b.history)+`<p class="mut" style="font-size:14px;margin-top:6px">Grün: Ruhig. Beige: Riskant.</p>`:""}
+  <h2>Signal für Bot Riskant</h2><p>Der S&amp;P 500 lag am ${day(D.signal.day)} ${Math.abs(D.signal.gap).toLocaleString("de-DE")} % ${D.signal.on?"über":"unter"} seiner 200-Tage-Linie. ${D.signal.on?"Der Bot bleibt investiert.":"Der Bot geht raus und wartet."}${Math.abs(D.signal.gap)<2?" Das ist knapp, es kann bald wechseln.":""}</p>
+  <h2>Trades</h2>${[...c.trades.map(t=>({...t,n:"Ruhig"})),...b.trades.map(t=>({...t,n:"Riskant"}))].sort((x,y)=>y.d<x.d?-1:1).slice(0,20).map(t=>`<div class="row"><div>${t.n}: ${t.side}<small>${esc(t.why)}</small></div><div>${eur(t.amount)}<small>${day(t.d)}</small></div></div>`).join("")||'<p class="mut">Noch keine.</p>'}
+  <p class="mut" style="font-size:14px;margin-top:22px">Kurse werden einmal pro Börsentag am späten Abend geladen. Stand: ${new Date(D.updated).toLocaleString("de-DE",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})}</p>`}
+function plan(){const s=get("start",100),r=get("rate",50),[m,a,z]=M[s][r],seg=(k,v,l)=>`<div class="seg" role="group">${l.map(x=>`<button aria-pressed="${x==v}" onclick="set('${k}',${x});plan()">${x} €</button>`).join("")}</div>`;
+  const buys=get("buys",[]),W=D?D.world:{},ds=Object.keys(W).sort(),last=W[ds.at(-1)];let paid=0,val=0;
+  const L=buys.map((b,i)=>{const d=ds.filter(x=>x<=b.d).at(-1)||ds[0],v=last?b.e*last/W[d]:b.e;paid+=b.e;val+=v;return`<div class="row"><div>${eur(b.e)}<small>${day(b.d)}</small></div><div style="display:flex;gap:8px;align-items:center"><span>${eur(v)}</span><button class="x" aria-label="Kauf löschen" onclick="del(${i})">✕</button></div></div>`}).join("");
+  E("plan").innerHTML=`<h1>Dein Weg zu 1.000 €</h1><h2>Ich starte mit</h2>${seg("start",s,[100,200])}<h2 style="margin-top:0">Ich spare dazu pro Monat</h2>${seg("rate",r,[0,25,50,100])}
+  <div class="big">${m?dur(m):"über 20 Jahre"}</div><p class="mut" style="margin-top:6px">${m?`bis etwa 1.000 €. Früher dauerte es zwischen ${dur(a,"n")} und ${dur(z,"n")}. Dabei zahlst du rund ${eur(s+r*m,0)} selbst ein.`:`ohne Nachzahlen. Früher dauerte es zwischen ${dur(a,"n")} und ${dur(z,"n")}, viele Starts haben es noch gar nicht geschafft.`}</p>
+  <p class="mut" style="font-size:14px;margin-top:10px">Gerechnet mit dem Weltindex MSCI World seit 1972 in Dollar, ohne Dividenden und Steuern. Die Zukunft kann schlechter laufen.</p>
+  <h2>Mein Welt-ETF</h2>${buys.length?`<div class="big" style="font-size:42px;margin-top:4px">${eur(val)}</div><p class="${cl(val-paid)}">${sg(val-paid)} bei ${eur(paid)} Einzahlung</p>${L}`:'<p class="mut">Trag deine echten Käufe ein. Dann siehst du hier, ob du im Plus bist. Die Daten bleiben auf deinem Handy.</p>'}
+  <div class="in" style="margin-top:14px"><input id="bd" type="date" aria-label="Kaufdatum" value="${new Date().toLocaleDateString("sv")}"><input id="be" inputmode="decimal" placeholder="Betrag €" aria-label="Betrag in Euro"></div><button class="act" onclick="add()">Kauf eintragen</button><p id="err" class="down" role="alert"></p>
+  <p class="mut" style="font-size:14px;margin-top:10px">Geschätzt mit dem Kurs des iShares Core MSCI World. Genau ist nur dein Broker.</p>
+  <h2>Wie oft war man im Plus?</h2><table><tr><th>Nach</th><th>im Plus</th><th>schlechtester Fall aus 100 €</th></tr>${[["1 Monat",60,67],["6 Monaten",68,51],["1 Jahr",73,48],["5 Jahren",82,66],["10 Jahren",95,54],["15 Jahren",100,108]].map(x=>`<tr><td>${x[0]}</td><td>${x[1]} %</td><td>${x[2]} €</td></tr>`).join("")}</table>`}
+function add(){const e=parseFloat(E("be").value.replace(/\./g,"").replace(",",".")),d=E("bd").value;if(!(e>0)||!d){E("err").textContent="Bitte Datum und Betrag eintragen.";return}set("buys",[...get("buys",[]),{d,e}].sort((x,y)=>x.d<y.d?1:-1));plan();heute()}
+function del(i){const b=get("buys",[]);b.splice(i,1);set("buys",b);plan();heute()}
+const S=[["Alter und Geld klären","Für ein eigenes Depot musst du 18 sein. Nimm nur Geld, das du mehrere Jahre nicht brauchst."],
+["80-€-Bonus bei Smartbroker+ prüfen","Neukunden bekommen einen Welt-ETF-Anteil im Wert von 80 €, wenn sie in 45 Tagen 5 Käufe oder Verkäufe machen. Sparpläne zählen nicht. Eine Order unter 500 € kostet über gettex 1 €. Du musst das Depot über einen Aktionslink eröffnen. Je nach Partner endet die Aktion am 31.12.2026 oder am 15.1.2027. Lies die Bedingungen auf der Aktionsseite, bevor du dich anmeldest."],
+["5 kleine Käufe machen","Zum Beispiel 5-mal je 1 Anteil eines Welt-ETF, der um 12 bis 13 € kostet. Das sind rund 60 bis 66 € plus 5 € Gebühren. Handelsplatz gettex auswählen."],
+["Sparplan einrichten","Welt-ETF, monatlich, 25 oder 50 €. Das ist dein echter Bot: Der Broker kauft automatisch und ohne Ordergebühr."],
+["Freistellungsauftrag stellen","In der Broker-App eintragen, bis zu 1.000 € im Jahr. Dann bleiben Gewinne bis dahin steuerfrei."],
+["Im Betrieb nach VL fragen","Vermögenswirksame Leistungen in einen Aktien-ETF: Der Staat gibt bis zu 80 € im Jahr dazu (20 % auf 400 €). Das Geld ist rund 7 Jahre fest."],
+["Altersvorsorgedepot ab 1.1.2027 ansehen","Unter 25 gibt es einmalig 200 € vom Staat, dazu 50 Cent je Euro auf die ersten 360 € im Jahr. Mindestens 120 € im Jahr. Dafür ist das Geld bis 65 gebunden, sonst musst du die Förderung zurückzahlen. Kein Stress: Die Förderung für 2027 gibt es auch noch im Dezember."]];
+function los(){const c=get("done",{});E("los").innerHTML=`<h1>So startest du mit echtem Geld</h1><p class="mut" style="margin-top:8px">Alles machst du selbst in deiner Broker-App. Diese App kauft nichts.</p><div style="margin-top:16px">${S.map((s,i)=>`<label class="step"><input type="checkbox" ${c[i]?"checked":""} onchange="const c=get('done',{});c[${i}]=this.checked;set('done',c)"><span><b>${s[0]}</b><small>${s[1]}</small></span></label>`).join("")}</div>
+  <h2>Finger weg von</h2><ul style="padding-left:19px"><li>festen Gewinnversprechen und Signal-Gruppen auf Telegram, WhatsApp oder TikTok</li><li>CFDs, Knock-outs und Hebel über 2</li><li>Bots, die deine Zugangsdaten wollen</li></ul>`}
+function test(){const R=[["S&P 500 kaufen und halten",11.3,-55,1.7,1],["2-fach-Hebel halten",15.4,-88,-4.1],["2-fach-Hebel mit 200-Tage-Regel",13.0,-56,1.9],["3-fach-Hebel mit 200-Tage-Regel",16.1,-74,0],["3-fach-Hebel halten",16.3,-98,-13.4],["Golden Cross",10.4,-34,6.4],["200-Tage-Regel ohne Hebel",8.9,-28,2.7],["RSI-2-Rückprall",6.0,-15,4.0],["Nur zum Monatswechsel",5.2,-24,2.9]];
+  E("test").innerHTML=`<h1>Was brachte wirklich Geld?</h1><p class="mut" style="margin-top:8px">Eigene Tests mit Kosten. S&amp;P 500 mit Dividenden, 1989 bis 2026, in Dollar. Hebel sind nachgerechnet.</p>
+  <table style="margin-top:18px"><tr><th>Strategie</th><th>pro Jahr</th><th>größter Einbruch</th><th>2000 bis 2012</th></tr>${R.map(r=>`<tr class="${r[4]?"win":""}"><td>${esc(r[0])}</td><td>${pc(r[1])}</td><td>${pc(r[2])}</td><td>${pc(r[3])}</td></tr>`).join("")}</table>
+  <h2>Daytrading</h2><p>32 Varianten mit 84 großen US-Aktien getestet: 16 mit Stundenkursen seit 2024, 16 mit 5-Minuten-Kursen über 48 Börsentage. Keine einzige war im Plus.</p>
+  <h2>Warum gewinnt das Langweilige?</h2><p>Hebel brachten im Schnitt mehr, aber mit Einbrüchen von 56 bis 98 %. Von 2000 bis 2012 lagen sie teils tief im Minus. Kaufen und halten kostet fast nichts, braucht keine Zeit und hat keine Regel, die plötzlich nicht mehr funktioniert.</p>
+  <p class="mut" style="margin-top:14px">Alte Kurse sagen nicht die Zukunft voraus. Das ist keine Anlageberatung.</p>`}
+function tab(t){for(const s of["heute","plan","los","test"])E(s).hidden=s!=t;document.querySelectorAll("nav button").forEach(b=>b.dataset.t==t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0)}
+document.querySelector("nav").onclick=e=>e.target.dataset.t&&tab(e.target.dataset.t);
+async function load(){const g=async u=>{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(j.v!=3)throw 0;return j};try{D=await g(RAW+"?"+Date.now()).catch(()=>g("data.json"))}catch{}heute();if(!["be","bd"].includes(document.activeElement?.id))plan()}
+los();test();plan();tab("heute");load();document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 </script></body></html>
